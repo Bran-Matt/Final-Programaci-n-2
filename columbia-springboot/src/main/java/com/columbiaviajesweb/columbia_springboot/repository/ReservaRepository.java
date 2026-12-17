@@ -31,9 +31,12 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     long contarPasajes(@Param("vuelo") Vuelo vuelo, @Param("clase") ClaseVuelo clase,
                        @Param("excluirId") Long excluirId);
 
-    /** Reservas de hotel que se superponen con el rango [llegada, partida). */
+    /**
+     * Plazas ocupadas en un hotel: suma las personas de las reservas que se superponen
+     * con el rango [llegada, partida). Las reservas viejas sin dato cuentan como 1 persona.
+     */
     @Query("""
-           select count(r) from ReservaHotel r
+           select coalesce(sum(coalesce(r.personas, 1)), 0) from ReservaHotel r
            where r.hotel = :hotel and r.fechaLlegada < :partida and r.fechaPartida > :llegada
              and r.id <> :excluirId
            """)

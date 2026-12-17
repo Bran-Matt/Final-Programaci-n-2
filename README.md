@@ -2,6 +2,8 @@
 
 Aplicación web para gestionar una cadena de agencias de viajes: sucursales, hoteles, vuelos, turistas y sus reservas.
 
+> Para explicar el código en la presentación (ciclo de una reserva, baja de un usuario, plazas libres de un hotel), mirá [RECORRIDO.md](RECORRIDO.md).
+
 ## Enunciado
 
 ### [Columbia Viajes](www.columbiaviajes.com.ar)
@@ -66,7 +68,7 @@ La primera vez que arranca, la app carga datos de ejemplo. Todos tienen la clave
 
 | Usuario | Rol | Qué puede hacer |
 |---|---|---|
-| `cliente1` … `cliente4` | Cliente | Consultar sus datos, sus reservas, vuelos, hoteles y sucursales |
+| `cliente1` … `cliente8` | Cliente | Consultar sus datos, sus reservas, vuelos, hoteles y sucursales |
 | `vendedor1` … `vendedor3` | Vendedor | Administrar clientes y reservas (cada reserva que hace se le factura) |
 | `admin` | Administrador | Administrar todo: sucursales, hoteles, vuelos, usuarios, clientes y reservas |
 | `duenio` | Dueño | Ver el listado de vendedores ordenado según cuánto facturaron |
@@ -83,7 +85,7 @@ java -jar target/columbia-springboot-0.0.1-SNAPSHOT.jar
 
 ### Usar MySQL en vez de H2 (opcional)
 
-Si tenés MySQL (por ejemplo el de XAMPP, con MySQL iniciado desde el panel de control), en `src/main/resources/application.properties` cambiá `spring.profiles.active=h2` por `spring.profiles.active=mysql`. Los datos de conexión están en `application-mysql.properties` (usuario `root` sin clave, como XAMPP por defecto). La base `columbia_viajes` y las tablas se crean solas.
+Si tenés MySQL (por ejemplo el de XAMPP, con MySQL iniciado desde el panel de control), en `src/main/resources/application.properties` cambiá `spring.profiles.active=h2` por `spring.profiles.active=mysql`. Los datos de conexión están en `application-mysql.properties`: apunta a la compu BDD de la presentación (IP `172.16.2.208`, base `columbia_final`, usuario `columbia`, clave `1234`). Si la IP cambió, reemplazala por la que muestra `hostname -I` en la compu BDD; si usás MySQL en tu misma compu, poné `localhost`. Las tablas se crean solas.
 
 ---
 

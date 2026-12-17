@@ -97,7 +97,7 @@ La primera vez que arranca, la app carga datos de ejemplo. **Todos tienen la cla
 
 | Usuario | Rol | Qué puede hacer |
 |---|---|---|
-| `cliente1` … `cliente4` | Cliente | Consultar sus datos, sus reservas, vuelos, hoteles y sucursales |
+| `cliente1` … `cliente8` | Cliente | Consultar sus datos, sus reservas, vuelos, hoteles y sucursales |
 | `vendedor1` … `vendedor3` | Vendedor | Administrar clientes y reservas |
 | `admin` | Administrador | Administrar todo |
 | `duenio` | Dueño | Ver el listado de vendedores ordenado según cuánto facturaron |

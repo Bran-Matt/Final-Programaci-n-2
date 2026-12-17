@@ -72,11 +72,13 @@ public class ReservaService extends ServicioBase<Reserva> {
         if (!rh.getFechaPartida().isAfter(rh.getFechaLlegada())) {
             throw new ReglaNegocioException("La fecha de partida debe ser posterior a la de llegada");
         }
+        // Plazas libres = plazas del hotel - personas que ya están alojadas en esas fechas
         long ocupadas = repo.contarOcupacion(rh.getHotel(), rh.getFechaLlegada(), rh.getFechaPartida(),
                 idONinguno(rh.getId()));
-        if (ocupadas >= rh.getHotel().getPlazasDisponibles()) {
-            throw new ReglaNegocioException("El hotel " + rh.getHotel().getNombre()
-                    + " no tiene plazas libres para esas fechas");
+        long libres = rh.getHotel().getPlazasDisponibles() - ocupadas;
+        if (rh.getPersonas() > libres) {
+            throw new ReglaNegocioException("El hotel " + rh.getHotel().getNombre() + " tiene "
+                    + Math.max(libres, 0) + " plaza(s) libre(s) para esas fechas y pediste " + rh.getPersonas());
         }
     }
 
@@ -91,11 +93,17 @@ public class ReservaService extends ServicioBase<Reserva> {
         return plazasLibres(vuelo, ClaseVuelo.valueOf(clase), null);
     }
 
-    /** Plazas del hotel libres para la noche de hoy. */
+    /** Plazas del hotel ocupadas la noche de hoy (suma de personas alojadas). */
+    @Transactional(readOnly = true)
+    public long plazasOcupadasHoy(Hotel hotel) {
+        LocalDate hoy = LocalDate.now();
+        return repo.contarOcupacion(hotel, hoy, hoy.plusDays(1), -1L);
+    }
+
+    /** Plazas del hotel libres para la noche de hoy. Ej.: 25 plazas - 10 personas = 15 libres. */
     @Transactional(readOnly = true)
     public long plazasLibresHoy(Hotel hotel) {
-        LocalDate hoy = LocalDate.now();
-        return hotel.getPlazasDisponibles() - repo.contarOcupacion(hotel, hoy, hoy.plusDays(1), -1L);
+        return hotel.getPlazasDisponibles() - plazasOcupadasHoy(hotel);
     }
 
     /**
@@ -118,6 +126,10 @@ public class ReservaService extends ServicioBase<Reserva> {
         r.setRegimen(f.getRegimen());
         r.setFechaLlegada(f.getFechaLlegada());
         r.setFechaPartida(f.getFechaPartida());
+        if (f.getPersonas() == null || f.getPersonas() < 1) {
+            throw new ReglaNegocioException("La reserva tiene que ser para al menos 1 persona");
+        }
+        r.setPersonas(f.getPersonas());
         return guardar(r);
     }
 

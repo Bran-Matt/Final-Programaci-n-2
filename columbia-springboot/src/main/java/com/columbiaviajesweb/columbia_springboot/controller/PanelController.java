@@ -33,6 +33,7 @@ public class PanelController {
         model.addAttribute("facturacion", reservaService.facturacionTotal());
         model.addAttribute("ultimasReservas", reservaService.ultimas());
         model.addAttribute("proximosVuelos", vueloService.proximos());
+        model.addAttribute("hoteles", hotelService.listar());
         return "panel";
     }
 }

@@ -13,8 +13,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Carga datos de ejemplo la primera vez que arranca la aplicación (base vacía).
- * Todos los usuarios de prueba tienen la clave 1234.
+ * Carga datos de ejemplo al arrancar la aplicación. Todos los usuarios de prueba tienen la clave 1234.
+ * <ul>
+ *   <li>Con la base vacía carga sucursales, hoteles, vuelos, usuarios y las primeras reservas.</li>
+ *   <li>Después suma reservas de muestra para la presentación (también en una base que ya existía).
+ *       Se cargan una sola vez: si ya existe el usuario "cliente5", no se vuelven a cargar.</li>
+ * </ul>
  */
 @Component
 public class DatosIniciales implements CommandLineRunner {
@@ -39,8 +43,15 @@ public class DatosIniciales implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (usuarioRepo.count() > 0) return;
+        if (usuarioRepo.count() == 0) {
+            cargarDatosBase();
+        }
+        if (usuarioRepo.findByCodigoIgnoreCase("cliente5").isEmpty()) {
+            cargarReservasDeMuestra();
+        }
+    }
 
+    private void cargarDatosBase() {
         Sucursal centro = sucursalRepo.save(new Sucursal("SUC01", "Av. Corrientes 1234, CABA", "centro@columbiaviajes.com.ar", "011 4321-0001"));
         Sucursal belgrano = sucursalRepo.save(new Sucursal("SUC02", "Av. Cabildo 2050, CABA", "belgrano@columbiaviajes.com.ar", "011 4321-0002"));
         Sucursal cordoba = sucursalRepo.save(new Sucursal("SUC03", "Bv. San Juan 450, Córdoba", "cordoba@columbiaviajes.com.ar", "0351 422-0003"));
@@ -79,6 +90,60 @@ public class DatosIniciales implements CommandLineRunner {
         hotel(c3, ven2, h3, Regimen.MEDIA_PENSION, llegada.plusDays(20), llegada.plusDays(22));
     }
 
+    /**
+     * Reservas extra para mostrar en la presentación. Las de hoy en el Hotel Patios de San Telmo
+     * (25 plazas) suman 4 + 3 + 3 = 10 personas, así que ese hotel queda con 15 plazas libres hoy.
+     */
+    private void cargarReservasDeMuestra() {
+        Vendedor ven1 = usuario("vendedor1", Vendedor.class);
+        Vendedor ven2 = usuario("vendedor2", Vendedor.class);
+        Vendedor ven3 = usuario("vendedor3", Vendedor.class);
+        Cliente c1 = usuario("cliente1", Cliente.class);
+        Hotel llao = hotel("H001"), patios = hotel("H003"), cataratas = hotel("H004"), mendoza = hotel("H005");
+        Vuelo bariloche = vuelo("CV101"), iguazu = vuelo("CV202"), mendozaVuelo = vuelo("CV303"), mdq = vuelo("CV404");
+        if (ven1 == null || ven2 == null || ven3 == null || c1 == null || llao == null || patios == null
+                || cataratas == null || mendoza == null || bariloche == null || iguazu == null
+                || mendozaVuelo == null || mdq == null) {
+            return; // alguien cambió o borró los datos de ejemplo: no se cargan las reservas de muestra
+        }
+        Sucursal centro = ven1.getSucursal(), belgrano = ven2.getSucursal(), cordoba = ven3.getSucursal();
+
+        Cliente c5 = cliente("cliente5", "Lucas", "Romero", belgrano);
+        Cliente c6 = cliente("cliente6", "Camila", "Herrera", cordoba);
+        Cliente c7 = cliente("cliente7", "Federico", "Sosa", centro);
+        Cliente c8 = cliente("cliente8", "Julieta", "Molina", belgrano);
+
+        LocalDate hoy = LocalDate.now();
+        // Alojados HOY en Patios de San Telmo: 4 + 3 + 3 = 10 personas -> quedan 15 de 25 plazas
+        hotel(c5, ven2, patios, Regimen.MEDIA_PENSION, 4, hoy.minusDays(1), hoy.plusDays(3));
+        hotel(c6, ven3, patios, Regimen.PENSION_COMPLETA, 3, hoy, hoy.plusDays(2));
+        hotel(c7, ven1, patios, Regimen.MEDIA_PENSION, 3, hoy, hoy.plusDays(4));
+        // Alojados HOY en el Llao Llao: 2 personas -> quedan 38 de 40
+        hotel(c8, ven2, llao, Regimen.PENSION_COMPLETA, 2, hoy.minusDays(2), hoy.plusDays(5));
+        // Reservas a futuro
+        hotel(c1, ven1, cataratas, Regimen.MEDIA_PENSION, 2, hoy.plusDays(30), hoy.plusDays(34));
+        hotel(c6, ven3, mendoza, Regimen.PENSION_COMPLETA, 2, hoy.plusDays(40), hoy.plusDays(43));
+
+        vuelo(c5, ven2, mdq, ClaseVuelo.TURISTA);
+        vuelo(c6, ven3, mendozaVuelo, ClaseVuelo.TURISTA);
+        vuelo(c7, ven1, iguazu, ClaseVuelo.PRIMERA);
+        vuelo(c8, ven2, bariloche, ClaseVuelo.TURISTA);
+        vuelo(c1, ven1, iguazu, ClaseVuelo.TURISTA);
+    }
+
+    /** Busca un usuario por código; devuelve null si no existe o si ya no es de ese tipo (le cambiaron el rol). */
+    private <U extends Usuario> U usuario(String codigo, Class<U> tipo) {
+        return usuarioRepo.findByCodigoIgnoreCase(codigo).filter(tipo::isInstance).map(tipo::cast).orElse(null);
+    }
+
+    private Hotel hotel(String codigo) {
+        return hotelRepo.findAll().stream().filter(h -> codigo.equals(h.getCodigo())).findFirst().orElse(null);
+    }
+
+    private Vuelo vuelo(String numero) {
+        return vueloRepo.findAll().stream().filter(v -> numero.equals(v.getNumero())).findFirst().orElse(null);
+    }
+
     private Vendedor vendedor(String codigo, String nombre, String apellidos, Sucursal s) {
         Vendedor v = new Vendedor();
         v.setSucursal(s);
@@ -102,7 +167,12 @@ public class DatosIniciales implements CommandLineRunner {
     }
 
     private void hotel(Cliente c, Vendedor v, Hotel h, Regimen r, LocalDate llegada, LocalDate partida) {
+        hotel(c, v, h, r, 1, llegada, partida);
+    }
+
+    private void hotel(Cliente c, Vendedor v, Hotel h, Regimen r, int personas, LocalDate llegada, LocalDate partida) {
         ReservaForm f = new ReservaForm();
+        f.setPersonas(personas);
         f.setClienteId(c.getId());
         f.setHotelId(h.getId());
         f.setRegimen(r);
