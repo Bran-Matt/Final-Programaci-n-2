@@ -1,4 +1,16 @@
 /* Pantalla de ingreso: animación de entrada (GSAP) y detalles del formulario. */
+/*
+ * QUÉ HACE: función principal de la pantalla de ingreso (index.html). Maneja el reloj del
+ *           tablero, la animación de entrada, los errores, el botón del ojo, los usuarios
+ *           de prueba y el envío del formulario.
+ * CÓMO FUNCIONA: se ejecuta sola apenas se carga el archivo, (function(){...})(). Primero
+ *                busca en la página los elementos que va a usar (formulario, campos, botones).
+ * LLAMA A:
+ *   - document.querySelector / getElementById  (del navegador, buscan elementos de la página)
+ *   - tic(), mostrarError(), limpiarError()     (este archivo)
+ *   - gsap.timeline(...), gsap.matchMedia(), gsap.set(...), gsap.fromTo(...)  (de la librería GSAP)
+ *   - setInterval / setTimeout                  (del navegador, ejecutan algo cada tanto / más tarde)
+ */
 (function () {
     var form = document.querySelector('.cv-pasaje');
     var codigo = document.getElementById('codigo');
@@ -11,6 +23,14 @@
 
     /* Reloj del tablero */
     var reloj = document.getElementById('reloj');
+    /*
+     * QUÉ HACE: actualiza la hora del reloj del tablero (formato HH:MM).
+     * CÓMO FUNCIONA: toma la hora actual, le agrega un 0 adelante si hace falta y la escribe.
+     *                Se llama una vez al cargar y después cada 15 segundos con setInterval.
+     * LLAMA A:
+     *   - new Date(), getHours(), getMinutes()  (de JavaScript)
+     *   - padStart(...)                         (de JavaScript, rellena con ceros)
+     */
     function tic() {
         var d = new Date();
         reloj.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
@@ -19,6 +39,11 @@
     setInterval(tic, 15000);
 
     /* Entrada: un solo momento coreografiado, sólo al cargar la página */
+    /*
+     * Animación de entrada con GSAP. mm.add(...) recibe funciones que se ejecutan según la preferencia
+     * de movimiento: con movimiento normal se anima todo en orden (timeline) y el avión recorre la ruta;
+     * con movimiento reducido solo se ubica el avión en su lugar, sin animar.
+     */
     if (window.gsap) {
         if (window.MotionPathPlugin) gsap.registerPlugin(MotionPathPlugin);
         var mm = gsap.matchMedia();
@@ -56,6 +81,16 @@
     }
 
     /* Error: sacudida + mensaje, que se va solo al escribir */
+    /*
+     * QUÉ HACE: muestra el error del login y sacude los campos.
+     * CÓMO FUNCIONA: si recibe un texto lo pone en el mensaje. Agrega la clase "is-error" (rojo)
+     *                y reinicia la clase "is-shaking" (la sacudida); leer offsetWidth obliga
+     *                al navegador a reiniciar la animación. A los 320 ms saca la sacudida.
+     * LLAMA A:
+     *   - document.querySelector(...)        (del navegador)
+     *   - classList.add / classList.remove   (del navegador, ponen y sacan clases CSS)
+     *   - setTimeout(...)                    (del navegador)
+     */
     function mostrarError(texto) {
         if (texto) document.querySelector('#error span').textContent = texto;
         grupo.classList.add('is-error');
@@ -64,6 +99,12 @@
         grupo.classList.add('is-shaking');
         setTimeout(function () { grupo.classList.remove('is-shaking'); }, 320);
     }
+    /*
+     * QUÉ HACE: saca el estado de error (lo rojo) de los campos.
+     * CÓMO FUNCIONA: quita la clase "is-error". Se ejecuta cada vez que se escribe en código o clave.
+     * LLAMA A:
+     *   - classList.remove(...)  (del navegador)
+     */
     function limpiarError() { grupo.classList.remove('is-error'); }
     codigo.addEventListener('input', limpiarError);
     clave.addEventListener('input', limpiarError);
@@ -76,6 +117,12 @@
     }
 
     /* Mostrar u ocultar la clave */
+    /*
+     * Botón del ojo. QUÉ HACE: al hacer clic muestra u oculta la clave.
+     * CÓMO FUNCIONA: cambia el tipo del campo entre "password" y "text" y actualiza los textos
+     *                de accesibilidad (aria-pressed, aria-label).
+     * LLAMA A: setAttribute(...) (del navegador)
+     */
     ojo.addEventListener('click', function () {
         var visible = clave.type === 'password';
         clave.type = visible ? 'text' : 'password';
@@ -84,6 +131,12 @@
     });
 
     /* Usuarios de prueba: completa los campos */
+    /*
+     * Botones de usuarios de prueba. QUÉ HACE: al hacer clic en uno, completa código y clave (1234).
+     * CÓMO FUNCIONA: marca ese botón como apretado, limpia el error, llena los campos,
+     *                los anima un poquito con GSAP y pone el foco en el botón de ingresar.
+     * LLAMA A: limpiarError() (este archivo), gsap.fromTo(...) (de GSAP), focus(...) (del navegador)
+     */
     demos.forEach(function (b) {
         b.addEventListener('click', function () {
             demos.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
@@ -99,6 +152,13 @@
     });
 
     /* Enviar: valida y muestra estado de carga */
+    /*
+     * Envío del formulario. QUÉ HACE: antes de mandar el login al servidor, revisa que no esté vacío.
+     * CÓMO FUNCIONA: si falta el código o la clave, cancela el envío (preventDefault), muestra
+     *                el error y pone el foco en el campo vacío. Si está todo, pone el botón en
+     *                "cargando" y deja que el formulario viaje a POST /login (AuthController.java).
+     * LLAMA A: mostrarError(...) (este archivo), preventDefault() y focus() (del navegador)
+     */
     form.addEventListener('submit', function (e) {
         if (!codigo.value.trim() || !clave.value) {
             e.preventDefault();
@@ -111,6 +171,11 @@
     });
 
     /* Si el navegador vuelve atrás con la página en caché, quitar el estado de carga */
+    /*
+     * QUÉ HACE: si se vuelve atrás con el navegador, saca el estado "cargando" del botón.
+     * CÓMO FUNCIONA: el evento "pageshow" se dispara también cuando la página sale del caché.
+     * LLAMA A: classList.remove(...) y removeAttribute(...) (del navegador)
+     */
     window.addEventListener('pageshow', function () {
         boton.classList.remove('is-cargando');
         boton.removeAttribute('aria-busy');

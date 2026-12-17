@@ -7,6 +7,8 @@ import lombok.Setter;
 
 /**
  * Hotel contratado en exclusiva por la cadena.
+ * Los getters y setters (getNombre(), setNombre(), etc.) no están escritos:
+ * los genera Lombok gracias a @Getter y @Setter.
  */
 @Entity
 @Table(name = "hoteles")
@@ -49,8 +51,19 @@ public class Hotel {
     @Column(nullable = false)
     private Double precioNoche;
 
+    /**
+     * QUÉ HACE: crea un hotel vacío.
+     * CÓMO FUNCIONA: no hace nada adentro. Lo necesita JPA para leer hoteles de la base
+     *                y Spring para llenar el formulario de alta.
+     * LLAMA A: ninguna función.
+     */
     public Hotel() { }
 
+    /**
+     * QUÉ HACE: crea un hotel con todos sus datos de una sola vez.
+     * CÓMO FUNCIONA: copia cada parámetro en su atributo.
+     * LLAMA A: ninguna función. (Lo usa la carga de datos de ejemplo en DatosIniciales.java)
+     */
     public Hotel(String codigo, String nombre, String direccion, String ciudad, String telefono,
                  Integer plazasDisponibles, Double precioNoche) {
         this.codigo = codigo;

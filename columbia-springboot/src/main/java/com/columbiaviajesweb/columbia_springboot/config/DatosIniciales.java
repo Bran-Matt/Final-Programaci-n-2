@@ -30,6 +30,12 @@ public class DatosIniciales implements CommandLineRunner {
     private final HotelRepository hotelRepo;
     private final VueloRepository vueloRepo;
 
+    /**
+     * QUÉ HACE: constructor; recibe los servicios y repositorios que se usan para cargar los datos.
+     * CÓMO FUNCIONA: Spring lo llama solo al arrancar (inyección de dependencias) y le pasa
+     *                cada objeto ya creado. Acá solo se guardan en los atributos.
+     * LLAMA A: ninguna función.
+     */
     public DatosIniciales(UsuarioService usuarios, ReservaService reservas, UsuarioRepository usuarioRepo,
                           SucursalRepository sucursalRepo, HotelRepository hotelRepo, VueloRepository vueloRepo) {
         this.usuarios = usuarios;
@@ -40,6 +46,18 @@ public class DatosIniciales implements CommandLineRunner {
         this.vueloRepo = vueloRepo;
     }
 
+    /**
+     * QUÉ HACE: es lo primero que se ejecuta cuando arranca la app; decide qué datos cargar.
+     * CÓMO FUNCIONA: Spring lo llama solo porque la clase implementa CommandLineRunner.
+     *                1) Si no hay ningún usuario en la base, carga los datos base.
+     *                2) Si no existe "cliente5", carga las reservas de muestra.
+     *                @Transactional hace que todo se guarde junto (o nada si algo falla).
+     * LLAMA A:
+     *   - count()                       (UsuarioRepository.java, viene de JpaRepository de Spring Data)
+     *   - cargarDatosBase()             (este archivo)
+     *   - findByCodigoIgnoreCase(...)   (UsuarioRepository.java)
+     *   - cargarReservasDeMuestra()     (este archivo)
+     */
     @Override
     @Transactional
     public void run(String... args) {
@@ -51,6 +69,23 @@ public class DatosIniciales implements CommandLineRunner {
         }
     }
 
+    /**
+     * QUÉ HACE: carga los datos de ejemplo iniciales: 3 sucursales, 5 hoteles, 4 vuelos,
+     *           dueño, admin, 3 vendedores, 4 clientes y 7 reservas.
+     * CÓMO FUNCIONA: crea cada objeto con su constructor y lo guarda en la base. Los vuelos
+     *                arrancan 10 días después de hoy. Después arma las reservas.
+     * LLAMA A:
+     *   - save(...)        (SucursalRepository.java / HotelRepository.java / VueloRepository.java,
+     *                       viene de JpaRepository de Spring Data)
+     *   - Sucursal(...)    (constructor de Sucursal.java)
+     *   - Hotel(...)       (constructor de Hotel.java)
+     *   - Vuelo(...)       (constructor de Vuelo.java)
+     *   - crear(...)       (UsuarioService.java)
+     *   - vendedor(...)    (este archivo)
+     *   - cliente(...)     (este archivo)
+     *   - vuelo(...)       (este archivo, la versión que crea una reserva de vuelo)
+     *   - hotel(...)       (este archivo, la versión que crea una reserva de hotel)
+     */
     private void cargarDatosBase() {
         Sucursal centro = sucursalRepo.save(new Sucursal("SUC01", "Av. Corrientes 1234, CABA", "centro@columbiaviajes.com.ar", "011 4321-0001"));
         Sucursal belgrano = sucursalRepo.save(new Sucursal("SUC02", "Av. Cabildo 2050, CABA", "belgrano@columbiaviajes.com.ar", "011 4321-0002"));
@@ -93,6 +128,19 @@ public class DatosIniciales implements CommandLineRunner {
     /**
      * Reservas extra para mostrar en la presentación. Las de hoy en el Hotel Patios de San Telmo
      * (25 plazas) suman 4 + 3 + 3 = 10 personas, así que ese hotel queda con 15 plazas libres hoy.
+     *
+     * QUÉ HACE: suma 4 clientes nuevos (cliente5 a cliente8) y 11 reservas de muestra.
+     * CÓMO FUNCIONA: primero busca los vendedores, el cliente1, los hoteles y los vuelos de ejemplo.
+     *                Si falta alguno (porque alguien los borró o les cambió el rol), no hace nada.
+     *                Si están todos, crea los clientes y las reservas con fechas a partir de hoy.
+     * LLAMA A:
+     *   - usuario(...)       (este archivo)
+     *   - hotel(codigo)      (este archivo, la versión que busca un hotel)
+     *   - vuelo(numero)      (este archivo, la versión que busca un vuelo)
+     *   - getSucursal()      (Vendedor.java, lo genera Lombok)
+     *   - cliente(...)       (este archivo)
+     *   - hotel(...)         (este archivo, la versión que crea una reserva de hotel)
+     *   - vuelo(...)         (este archivo, la versión que crea una reserva de vuelo)
      */
     private void cargarReservasDeMuestra() {
         Vendedor ven1 = usuario("vendedor1", Vendedor.class);
@@ -131,19 +179,51 @@ public class DatosIniciales implements CommandLineRunner {
         vuelo(c1, ven1, iguazu, ClaseVuelo.TURISTA);
     }
 
-    /** Busca un usuario por código; devuelve null si no existe o si ya no es de ese tipo (le cambiaron el rol). */
+    /**
+     * QUÉ HACE: busca un usuario por código y lo devuelve ya convertido al tipo pedido
+     *           (por ejemplo, Vendedor). Devuelve null si no existe o si ya no es de ese tipo
+     *           (le cambiaron el rol).
+     * CÓMO FUNCIONA: busca en la base; con filter se queda solo si es del tipo pedido;
+     *                con map lo convierte (cast) a ese tipo; si no quedó nada devuelve null.
+     * LLAMA A:
+     *   - findByCodigoIgnoreCase(...)  (UsuarioRepository.java)
+     *   - isInstance(...) / cast(...)  (de Java, revisan y convierten el tipo)
+     */
     private <U extends Usuario> U usuario(String codigo, Class<U> tipo) {
         return usuarioRepo.findByCodigoIgnoreCase(codigo).filter(tipo::isInstance).map(tipo::cast).orElse(null);
     }
 
+    /**
+     * QUÉ HACE: busca un hotel por su código (por ejemplo "H003"); devuelve null si no está.
+     * CÓMO FUNCIONA: trae todos los hoteles y se queda con el primero cuyo código coincide.
+     * LLAMA A:
+     *   - findAll()     (HotelRepository.java, viene de JpaRepository de Spring Data)
+     *   - getCodigo()   (Hotel.java, lo genera Lombok)
+     */
     private Hotel hotel(String codigo) {
         return hotelRepo.findAll().stream().filter(h -> codigo.equals(h.getCodigo())).findFirst().orElse(null);
     }
 
+    /**
+     * QUÉ HACE: busca un vuelo por su número (por ejemplo "CV101"); devuelve null si no está.
+     * CÓMO FUNCIONA: trae todos los vuelos y se queda con el primero cuyo número coincide.
+     * LLAMA A:
+     *   - findAll()     (VueloRepository.java, viene de JpaRepository de Spring Data)
+     *   - getNumero()   (Vuelo.java, lo genera Lombok)
+     */
     private Vuelo vuelo(String numero) {
         return vueloRepo.findAll().stream().filter(v -> numero.equals(v.getNumero())).findFirst().orElse(null);
     }
 
+    /**
+     * QUÉ HACE: crea y guarda un vendedor de ejemplo (clave 1234) en una sucursal.
+     * CÓMO FUNCIONA: hace un Vendedor vacío, le pone la sucursal y le pide al servicio
+     *                que complete los datos y lo guarde. El e-mail se arma con el código.
+     * LLAMA A:
+     *   - Vendedor()       (constructor de Vendedor.java)
+     *   - setSucursal(...) (Vendedor.java, lo genera Lombok)
+     *   - crear(...)       (UsuarioService.java)
+     */
     private Vendedor vendedor(String codigo, String nombre, String apellidos, Sucursal s) {
         Vendedor v = new Vendedor();
         v.setSucursal(s);
@@ -151,6 +231,15 @@ public class DatosIniciales implements CommandLineRunner {
                 codigo + "@columbiaviajes.com.ar", "011 6000-0000");
     }
 
+    /**
+     * QUÉ HACE: crea y guarda un cliente de ejemplo (clave 1234) en una sucursal.
+     * CÓMO FUNCIONA: hace un Cliente vacío, le pone la sucursal y le pide al servicio
+     *                que complete los datos y lo guarde. El e-mail se arma con el nombre.
+     * LLAMA A:
+     *   - Cliente()        (constructor de Cliente.java)
+     *   - setSucursal(...) (Cliente.java, lo genera Lombok)
+     *   - crear(...)       (UsuarioService.java)
+     */
     private Cliente cliente(String codigo, String nombre, String apellidos, Sucursal s) {
         Cliente c = new Cliente();
         c.setSucursal(s);
@@ -158,6 +247,16 @@ public class DatosIniciales implements CommandLineRunner {
                 nombre.toLowerCase() + "@mail.com", "11 5000-0000");
     }
 
+    /**
+     * QUÉ HACE: crea una reserva de vuelo de ejemplo.
+     * CÓMO FUNCIONA: llena un ReservaForm (como si fuera el formulario de la página)
+     *                y se lo pasa al servicio de reservas, que valida plazas y guarda.
+     * LLAMA A:
+     *   - ReservaForm()                        (constructor de ReservaForm.java)
+     *   - setClienteId / setVueloId / setClase (ReservaForm.java, los genera Lombok)
+     *   - getId()                              (Cliente.java y Vuelo.java, los genera Lombok)
+     *   - guardarVuelo(...)                    (ReservaService.java)
+     */
     private void vuelo(Cliente c, Vendedor v, Vuelo vuelo, ClaseVuelo clase) {
         ReservaForm f = new ReservaForm();
         f.setClienteId(c.getId());
@@ -166,10 +265,27 @@ public class DatosIniciales implements CommandLineRunner {
         reservas.guardarVuelo(f, v);
     }
 
+    /**
+     * QUÉ HACE: crea una reserva de hotel de ejemplo para 1 persona.
+     * CÓMO FUNCIONA: llama a la otra versión de hotel(...) pasándole personas = 1 (sobrecarga).
+     * LLAMA A:
+     *   - hotel(c, v, h, r, 1, llegada, partida)  (este archivo, la versión de abajo)
+     */
     private void hotel(Cliente c, Vendedor v, Hotel h, Regimen r, LocalDate llegada, LocalDate partida) {
         hotel(c, v, h, r, 1, llegada, partida);
     }
 
+    /**
+     * QUÉ HACE: crea una reserva de hotel de ejemplo para la cantidad de personas indicada.
+     * CÓMO FUNCIONA: llena un ReservaForm (como si fuera el formulario de la página)
+     *                y se lo pasa al servicio de reservas, que valida plazas y fechas y guarda.
+     * LLAMA A:
+     *   - ReservaForm()        (constructor de ReservaForm.java)
+     *   - setPersonas / setClienteId / setHotelId / setRegimen / setFechaLlegada / setFechaPartida
+     *                          (ReservaForm.java, los genera Lombok)
+     *   - getId()              (Cliente.java y Hotel.java, los genera Lombok)
+     *   - guardarHotel(...)    (ReservaService.java)
+     */
     private void hotel(Cliente c, Vendedor v, Hotel h, Regimen r, int personas, LocalDate llegada, LocalDate partida) {
         ReservaForm f = new ReservaForm();
         f.setPersonas(personas);

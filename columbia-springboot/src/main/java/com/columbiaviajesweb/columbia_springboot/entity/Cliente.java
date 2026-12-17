@@ -25,11 +25,34 @@ public class Cliente extends Usuario {
     @OrderBy("fechaReserva DESC")
     private List<Reserva> reservas = new ArrayList<>();
 
+    /**
+     * QUÉ HACE: dice que este usuario es un cliente.
+     * CÓMO FUNCIONA: redefine el método abstracto de Usuario y devuelve siempre Rol.CLIENTE.
+     * LLAMA A: ninguna función.
+     */
     @Override public Rol getRol() { return Rol.CLIENTE; }
+
+    /**
+     * QUÉ HACE: indica a qué página va el cliente cuando inicia sesión.
+     * CÓMO FUNCIONA: devuelve la ruta "/cliente/mis-reservas".
+     * LLAMA A: ninguna función.
+     */
     @Override public String getPaginaInicio() { return "/cliente/mis-reservas"; }
+
+    /**
+     * QUÉ HACE: permite que el cliente vea sus propias reservas (solo mirar, no cambiar).
+     * CÓMO FUNCIONA: pisa el "false" que viene de Usuario y devuelve true.
+     * LLAMA A: ninguna función.
+     */
     @Override public boolean puedeVerMisReservas() { return true; }
 
-    /** Total gastado por el turista en todas sus reservas. */
+    /**
+     * QUÉ HACE: calcula cuánta plata gastó el turista sumando todas sus reservas.
+     * CÓMO FUNCIONA: recorre la lista de reservas con un stream, toma el importe de cada una
+     *                y los suma.
+     * LLAMA A:
+     *   - getImporte()  (Reserva.java, lo genera Lombok con @Getter)
+     */
     public double getTotalGastado() {
         return reservas.stream().mapToDouble(Reserva::getImporte).sum();
     }

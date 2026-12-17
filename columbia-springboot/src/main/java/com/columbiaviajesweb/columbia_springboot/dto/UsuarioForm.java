@@ -10,6 +10,7 @@ import lombok.Setter;
 
 /**
  * Datos del formulario de alta/edición de un usuario de cualquier rol.
+ * Los getters y setters (getCodigo(), setRol(), etc.) los genera Lombok con @Getter y @Setter.
  */
 @Getter
 @Setter
@@ -43,6 +44,19 @@ public class UsuarioForm {
 
     private Long sucursalId;
 
+    /**
+     * QUÉ HACE: arma un formulario ya lleno a partir de un usuario que existe
+     *           (se usa para las pantallas "Editar usuario" y "Editar cliente").
+     * CÓMO FUNCIONA: copia los datos comunes (id, rol, código, nombre, etc.). La clave NO se copia,
+     *                así el campo queda vacío y no se cambia. Si es cliente o vendedor, también
+     *                copia el id de su sucursal (si tiene).
+     * LLAMA A:
+     *   - getId(), getCodigo(), getNombre(), getApellidos(), getDireccion(), getEmail(), getTelefono()
+     *                       (Usuario.java, los genera Lombok)
+     *   - getRol()          (Cliente.java / Vendedor.java / Administrador.java / Duenio.java)
+     *   - getSucursal()     (Cliente.java / Vendedor.java, los genera Lombok)
+     *   - getId()           (Sucursal.java, lo genera Lombok)
+     */
     public static UsuarioForm desde(Usuario u) {
         UsuarioForm f = new UsuarioForm();
         f.id = u.getId();
