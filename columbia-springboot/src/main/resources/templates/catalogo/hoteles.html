@@ -29,7 +29,7 @@
                 </div>
                 <div class="d-flex align-items-baseline gap-1 mt-2 mb-3">
                     <span class="fs-4 fw-bold" th:text="'$ ' + ${#numbers.formatDecimal(h.precioNoche, 1, 'POINT', 0, 'COMMA')}"></span>
-                    <span class="text-suave small">por noche (media pensión)</span>
+                    <span class="text-suave small">por persona por noche (media pensión)</span>
                 </div>
                 <div class="mt-auto d-flex gap-2" th:if="${usuarioActual.puedeAdministrar()}">
                     <a th:href="@{/admin/hoteles/{id}/editar(id=${h.id})}" class="btn btn-sm btn-light"><i class="bi bi-pencil me-1"></i>Editar</a>

@@ -40,8 +40,9 @@
                 <dt>Llegada</dt><dd th:text="${#temporals.format(r.fechaLlegada, 'dd/MM/yyyy')}"></dd>
                 <dt>Partida</dt><dd th:text="${#temporals.format(r.fechaPartida, 'dd/MM/yyyy')}"></dd>
                 <dt>Noches</dt><dd th:text="${r.noches}"></dd>
+                <dt>Personas</dt><dd th:text="${r.personas}"></dd>
                 <dt>Régimen</dt><dd th:text="${r.regimen.etiqueta}"></dd>
-                <dt>Precio por noche</dt><dd th:text="'$ ' + ${#numbers.formatDecimal(r.hotel.precioNoche, 1, 'POINT', 0, 'COMMA')}"></dd>
+                <dt>Precio por persona y noche</dt><dd th:text="'$ ' + ${#numbers.formatDecimal(r.hotel.precioNoche, 1, 'POINT', 0, 'COMMA')}"></dd>
             </dl>
         </div>
 

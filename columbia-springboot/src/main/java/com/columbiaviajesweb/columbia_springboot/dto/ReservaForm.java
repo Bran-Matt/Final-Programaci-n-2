@@ -29,6 +29,7 @@ public class ReservaForm {
     private LocalDate fechaLlegada;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaPartida;
+    private Integer personas = 1;
 
     public static ReservaForm desde(Reserva r) {
         ReservaForm f = new ReservaForm();
@@ -43,6 +44,7 @@ public class ReservaForm {
             f.regimen = rh.getRegimen();
             f.fechaLlegada = rh.getFechaLlegada();
             f.fechaPartida = rh.getFechaPartida();
+            f.personas = rh.getPersonas();
         }
         return f;
     }

@@ -40,16 +40,21 @@
                         <span class="fw-bold" th:text="${h.nombre}"></span>
                         <span class="fw-semibold" th:text="'$ ' + ${#numbers.formatDecimal(h.precioNoche, 1, 'POINT', 0, 'COMMA')}"></span>
                     </div>
-                    <small class="text-suave"><i class="bi bi-geo-alt me-1"></i><span th:text="${h.ciudad}"></span> · <span th:text="${h.plazasDisponibles}"></span> plazas</small>
+                    <small class="text-suave"><i class="bi bi-geo-alt me-1"></i><span th:text="${h.ciudad}"></span> · <b th:text="${@reservaService.plazasLibresHoy(h)}"></b> / <span th:text="${h.plazasDisponibles}"></span> plazas libres hoy</small>
                 </label>
             </div>
         </div>
         <div class="row g-3 mb-4">
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <label class="form-label" for="personas">Personas</label>
+                <input type="number" class="form-control" th:field="*{personas}" min="1" required>
+                <small class="text-suave">Cada persona ocupa una plaza del hotel.</small>
+            </div>
+            <div class="col-md-4">
                 <label class="form-label" for="fechaLlegada">Fecha de llegada</label>
                 <input type="date" class="form-control" th:field="*{fechaLlegada}" required>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <label class="form-label" for="fechaPartida">Fecha de partida</label>
                 <input type="date" class="form-control" th:field="*{fechaPartida}" required>
             </div>
@@ -82,9 +87,10 @@
         var r = document.querySelector('input[name="regimen"]:checked');
         var ll = document.getElementById('fechaLlegada').value;
         var pa = document.getElementById('fechaPartida').value;
+        var personas = parseInt(document.getElementById('personas').value) || 0;
         var total = 0, noches = 0;
         if (ll && pa) noches = Math.round((new Date(pa) - new Date(ll)) / 86400000);
-        if (h && r && noches > 0) total = noches * parseFloat(h.dataset.precio) * parseFloat(r.dataset.factor);
+        if (h && r && noches > 0) total = noches * parseFloat(h.dataset.precio) * personas * parseFloat(r.dataset.factor);
         document.getElementById('total').textContent = '$ ' + Math.round(total).toLocaleString('es-AR')
             + (noches > 0 ? ' (' + noches + ' noches)' : '');
     }

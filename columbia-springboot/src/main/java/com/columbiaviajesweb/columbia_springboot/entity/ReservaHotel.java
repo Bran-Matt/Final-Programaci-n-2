@@ -31,13 +31,25 @@ public class ReservaHotel extends Reserva {
     @Column(name = "fecha_partida")
     private LocalDate fechaPartida;
 
+    /**
+     * Cantidad de personas de la reserva. Cada persona ocupa una plaza del hotel.
+     * La columna admite null para no romper reservas viejas: en ese caso se toma 1 persona.
+     */
+    @Column(name = "personas")
+    private Integer personas = 1;
+
+    public Integer getPersonas() {
+        return personas == null || personas < 1 ? 1 : personas;
+    }
+
     public long getNoches() {
         return ChronoUnit.DAYS.between(fechaLlegada, fechaPartida);
     }
 
     @Override
     public double calcularImporte() {
-        return getNoches() * hotel.getPrecioNoche() * regimen.getFactorPrecio();
+        // noches x precio por persona por noche x personas x recargo del régimen
+        return getNoches() * hotel.getPrecioNoche() * getPersonas() * regimen.getFactorPrecio();
     }
 
     @Override public String getTipo() { return "Hotel"; }
@@ -51,7 +63,8 @@ public class ReservaHotel extends Reserva {
     @Override
     public String getDetalle() {
         DateTimeFormatter f = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        return regimen.getEtiqueta() + " · " + fechaLlegada.format(f) + " al " + fechaPartida.format(f)
+        return getPersonas() + (getPersonas() == 1 ? " persona · " : " personas · ")
+                + regimen.getEtiqueta() + " · " + fechaLlegada.format(f) + " al " + fechaPartida.format(f)
                 + " (" + getNoches() + " noches)";
     }
 }

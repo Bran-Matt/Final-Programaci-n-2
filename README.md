@@ -2,6 +2,8 @@
 
 Aplicación web para gestionar una cadena de agencias de viajes: sucursales, hoteles, vuelos, turistas y sus reservas.
 
+> Para explicar el código en la presentación (ciclo de una reserva, baja de un usuario, plazas libres de un hotel), mirá [RECORRIDO.md](RECORRIDO.md).
+
 ## Enunciado
 
 ### [Columbia Viajes](www.columbiaviajes.com.ar)
@@ -66,7 +68,7 @@ La primera vez que arranca, la app carga datos de ejemplo. Todos tienen la clave
 
 | Usuario | Rol | Qué puede hacer |
 |---|---|---|
-| `cliente1` … `cliente4` | Cliente | Consultar sus datos, sus reservas, vuelos, hoteles y sucursales |
+| `cliente1` … `cliente8` | Cliente | Consultar sus datos, sus reservas, vuelos, hoteles y sucursales |
 | `vendedor1` … `vendedor3` | Vendedor | Administrar clientes y reservas (cada reserva que hace se le factura) |
 | `admin` | Administrador | Administrar todo: sucursales, hoteles, vuelos, usuarios, clientes y reservas |
 | `duenio` | Dueño | Ver el listado de vendedores ordenado según cuánto facturaron |

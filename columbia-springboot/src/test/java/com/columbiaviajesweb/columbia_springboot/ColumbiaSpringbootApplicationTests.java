@@ -136,4 +136,30 @@ class ColumbiaSpringbootApplicationTests {
         h.setFechaPartida(LocalDate.now().plusDays(5));
         assertThrows(ReglaNegocioException.class, () -> reservaService.guardarHotel(h, vendedor));
     }
+
+    @Test
+    void plazasDeHotelSeDescuentanPorPersona() {
+        // Datos de muestra: Patios de San Telmo (25 plazas) tiene hoy 10 personas alojadas
+        Hotel patios = hotelService.listar().stream().filter(h -> h.getCodigo().equals("H003")).findFirst().orElseThrow();
+        assertEquals(10, reservaService.plazasOcupadasHoy(patios));
+        assertEquals(15, reservaService.plazasLibresHoy(patios));
+
+        Hotel chico = hotelService.guardar(new Hotel("HP1", "Chico", "D", "C", "T", 5, 1000.0));
+        Cliente cliente = usuarioService.listarClientes().get(0);
+        Vendedor vendedor = usuarioService.listarVendedores().get(0);
+        ReservaForm f = new ReservaForm();
+        f.setClienteId(cliente.getId());
+        f.setHotelId(chico.getId());
+        f.setFechaLlegada(LocalDate.now());
+        f.setFechaPartida(LocalDate.now().plusDays(2));
+        f.setPersonas(3);
+        Reserva r = reservaService.guardarHotel(f, vendedor);
+        assertEquals(2 * 1000 * 3, r.getImporte(), 0.001);
+        assertEquals(2, reservaService.plazasLibresHoy(chico));
+
+        f.setPersonas(3); // quedan 2: no entran 3 más
+        assertThrows(ReglaNegocioException.class, () -> reservaService.guardarHotel(f, vendedor));
+        f.setPersonas(0);
+        assertThrows(ReglaNegocioException.class, () -> reservaService.guardarHotel(f, vendedor));
+    }
 }
