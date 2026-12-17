@@ -85,7 +85,7 @@ java -jar target/columbia-springboot-0.0.1-SNAPSHOT.jar
 
 ### Usar MySQL en vez de H2 (opcional)
 
-Si tenés MySQL (por ejemplo el de XAMPP, con MySQL iniciado desde el panel de control), en `src/main/resources/application.properties` cambiá `spring.profiles.active=h2` por `spring.profiles.active=mysql`. Los datos de conexión están en `application-mysql.properties` (usuario `root` sin clave, como XAMPP por defecto). La base `columbia_viajes` y las tablas se crean solas.
+Si tenés MySQL (por ejemplo el de XAMPP, con MySQL iniciado desde el panel de control), en `src/main/resources/application.properties` cambiá `spring.profiles.active=h2` por `spring.profiles.active=mysql`. Los datos de conexión están en `application-mysql.properties`: apunta a la compu BDD de la presentación (IP `172.16.2.208`, base `columbia_final`, usuario `columbia`, clave `1234`). Si la IP cambió, reemplazala por la que muestra `hostname -I` en la compu BDD; si usás MySQL en tu misma compu, poné `localhost`. Las tablas se crean solas.
 
 ---
 
