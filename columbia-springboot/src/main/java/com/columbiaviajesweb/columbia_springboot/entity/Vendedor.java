@@ -23,15 +23,44 @@ public class Vendedor extends Usuario {
     @OneToMany(mappedBy = "vendedor")
     private List<Reserva> reservas = new ArrayList<>();
 
+    /**
+     * QUÉ HACE: dice que este usuario es un vendedor.
+     * CÓMO FUNCIONA: redefine el método abstracto de Usuario y devuelve siempre Rol.VENDEDOR.
+     * LLAMA A: ninguna función.
+     */
     @Override public Rol getRol() { return Rol.VENDEDOR; }
+
+    /**
+     * QUÉ HACE: indica a qué página va el vendedor cuando inicia sesión.
+     * CÓMO FUNCIONA: devuelve la ruta "/panel".
+     * LLAMA A: ninguna función.
+     */
     @Override public String getPaginaInicio() { return "/panel"; }
+
+    /**
+     * QUÉ HACE: permite que el vendedor gestione clientes y reservas.
+     * CÓMO FUNCIONA: pisa el "false" que viene de Usuario y devuelve true.
+     * LLAMA A: ninguna función.
+     */
     @Override public boolean puedeGestionarReservas() { return true; }
 
-    /** Total facturado: suma polimórfica del importe de cada reserva vendida. */
+    /**
+     * QUÉ HACE: calcula cuánto facturó el vendedor (la suma de todo lo que vendió).
+     * CÓMO FUNCIONA: recorre sus reservas con un stream, toma el importe de cada una y los suma.
+     *                No importa si es de vuelo o de hotel: cada una ya tiene su importe calculado.
+     * LLAMA A:
+     *   - getImporte()  (Reserva.java, lo genera Lombok)
+     */
     public double getTotalFacturado() {
         return reservas.stream().mapToDouble(Reserva::getImporte).sum();
     }
 
+    /**
+     * QUÉ HACE: devuelve cuántas reservas vendió.
+     * CÓMO FUNCIONA: devuelve el tamaño de la lista de reservas.
+     * LLAMA A:
+     *   - size()  (de Java, cantidad de elementos de la lista)
+     */
     public int getCantidadReservas() {
         return reservas.size();
     }

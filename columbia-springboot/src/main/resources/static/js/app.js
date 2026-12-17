@@ -1,4 +1,17 @@
 /* ===== Columbia Viajes - comportamiento de las pantallas ===== */
+/*
+ * QUÉ HACE: función principal de este archivo. Se carga en todas las pantallas (menos el login)
+ *           y les da los detalles visuales: avisos, números que cuentan, barras y animación de entrada.
+ * CÓMO FUNCIONA: es una función que se ejecuta sola apenas se carga el archivo, (function(){...})(),
+ *                así sus variables no se mezclan con las de otros archivos.
+ *                "reducido" es true si la persona pidió en su sistema menos animaciones.
+ * LLAMA A:
+ *   - window.matchMedia(...)             (del navegador)
+ *   - bootstrap.Toast.getOrCreateInstance(...).show()  (de Bootstrap, muestra el aviso)
+ *   - contar(...)                        (este archivo)
+ *   - requestAnimationFrame(...)         (del navegador, ejecuta algo en el próximo cuadro de pantalla)
+ *   - gsap.timeline(...), .from(...)     (de la librería GSAP, animaciones)
+ */
 (function () {
     var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,11 +25,31 @@
 
     // 2. Números que cuentan hacia arriba (data-contar="valor", data-prefijo="$ ")
     var formato = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+    /*
+     * QUÉ HACE: anima un número desde 0 hasta su valor (por ejemplo la facturación del panel).
+     * CÓMO FUNCIONA: lee el valor final de data-contar y el prefijo de data-prefijo ("$ ").
+     *                Si hay que reducir animaciones o el valor es 0, lo escribe de una.
+     *                Si no, durante 1,1 segundos va escribiendo números cada vez más grandes.
+     * LLAMA A:
+     *   - formato.format(...)          (Intl.NumberFormat del navegador, pone los puntos de miles)
+     *   - paso(...)                    (este archivo, adentro de contar)
+     *   - requestAnimationFrame(...)   (del navegador)
+     */
     function contar(el) {
         var fin = parseFloat(el.dataset.contar) || 0;
         var prefijo = el.dataset.prefijo || '';
         if (reducido || fin === 0) { el.textContent = prefijo + formato.format(fin); return; }
         var duracion = 1100, inicio = null;
+        /*
+         * QUÉ HACE: dibuja UN cuadro de la animación del número.
+         * CÓMO FUNCIONA: calcula qué porcentaje del tiempo pasó (p, de 0 a 1), lo "suaviza"
+         *                para que frene al final, escribe el número y, si no terminó,
+         *                se vuelve a pedir para el próximo cuadro.
+         * LLAMA A:
+         *   - Math.min(...), Math.pow(...)  (de JavaScript)
+         *   - formato.format(...)           (del navegador)
+         *   - requestAnimationFrame(paso)   (del navegador; se llama a sí misma en el próximo cuadro)
+         */
         function paso(t) {
             if (inicio === null) inicio = t;
             var p = Math.min((t - inicio) / duracion, 1);

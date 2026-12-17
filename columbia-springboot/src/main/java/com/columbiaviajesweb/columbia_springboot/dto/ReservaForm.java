@@ -9,6 +9,7 @@ import java.time.LocalDate;
 
 /**
  * Datos del formulario de reserva. Sirve para los dos tipos (vuelo y hotel).
+ * Los getters y setters (getClienteId(), setPersonas(), etc.) los genera Lombok con @Getter y @Setter.
  */
 @Getter
 @Setter
@@ -31,6 +32,19 @@ public class ReservaForm {
     private LocalDate fechaPartida;
     private Integer personas = 1;
 
+    /**
+     * QUÉ HACE: arma un formulario ya lleno a partir de una reserva que existe
+     *           (se usa para la pantalla "Editar reserva").
+     * CÓMO FUNCIONA: copia el id, el cliente y el vendedor (si tiene). Después pregunta de qué
+     *                tipo es la reserva con instanceof: si es de vuelo copia vuelo y clase;
+     *                si es de hotel copia hotel, régimen, fechas y personas.
+     * LLAMA A:
+     *   - getId(), getCliente(), getVendedor()           (Reserva.java, los genera Lombok)
+     *   - getId()                                        (Cliente.java / Vendedor.java / Vuelo.java / Hotel.java, Lombok)
+     *   - getVuelo(), getClase()                         (ReservaVuelo.java, los genera Lombok)
+     *   - getHotel(), getRegimen(), getFechaLlegada(), getFechaPartida()  (ReservaHotel.java, Lombok)
+     *   - getPersonas()                                  (ReservaHotel.java)
+     */
     public static ReservaForm desde(Reserva r) {
         ReservaForm f = new ReservaForm();
         f.id = r.getId();
