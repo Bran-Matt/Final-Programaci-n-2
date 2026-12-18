@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mi panel')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div class="cv-encabezado">
+        <div>
+            <h1>Hola, <span th:text="${vendedor.nombre}">Ana</span> 👋</h1>
+            <p>Este es tu resumen de ventas.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/gestion/reservas/vuelo/nueva}" class="btn btn-primary"><i class="bi bi-airplane me-1"></i>Reservar vuelo</a>
+            <a th:href="@{/gestion/reservas/hotel/nueva}" class="btn btn-acento"><i class="bi bi-building me-1"></i>Reservar hotel</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <!-- Números del vendedor -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="cv-card cv-stat"><span class="cv-icono azul"><i class="bi bi-ticket-perforated"></i></span>
+                <div><div class="valor" th:attr="data-contar=${misReservas.size()}" th:text="${misReservas.size()}">0</div><div class="etiqueta">Reservas vendidas</div></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="cv-card cv-stat"><span class="cv-icono naranja"><i class="bi bi-people"></i></span>
+                <div><div class="valor" th:attr="data-contar=${misClientes}" th:text="${misClientes}">0</div><div class="etiqueta">Clientes atendidos</div></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="cv-card cv-stat"><span class="cv-icono verde"><i class="bi bi-cash-stack"></i></span>
+                <div><div class="valor" th:attr="data-contar=${miFacturacion}" data-prefijo="$ " th:text="'$ ' + ${#numbers.formatDecimal(miFacturacion, 1, 'POINT', 0, 'COMMA')}">$ 0</div><div class="etiqueta">Facturaste</div></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="cv-card cv-stat"><span class="cv-icono violeta"><i class="bi bi-trophy"></i></span>
+                <div><div class="valor"><span th:text="${puesto} + '°'">1°</span> <small class="fs-6 text-suave">de <span th:text="${totalVendedores}">3</span></small></div><div class="etiqueta">Puesto en ventas</div></div></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Datos personales y sucursal -->
+        <div class="col-lg-4">
+            <div class="cv-card p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img class="cv-avatar cv-avatar-lg" th:attr="data-blobatar=${vendedor.codigo}" th:alt="${vendedor.nombreCompleto}">
+                    <div>
+                        <h5 class="fw-bold m-0" th:text="${vendedor.nombreCompleto}"></h5>
+                        <small class="text-suave">Código de vendedor: <b th:text="${vendedor.codigo}"></b></small>
+                    </div>
+                </div>
+                <ul class="list-unstyled small m-0 d-grid gap-2">
+                    <li th:if="${vendedor.direccion}"><i class="bi bi-geo-alt me-2 text-suave"></i><span th:text="${vendedor.direccion}"></span></li>
+                    <li th:if="${vendedor.email}"><i class="bi bi-envelope me-2 text-suave"></i><span th:text="${vendedor.email}"></span></li>
+                    <li th:if="${vendedor.telefono}"><i class="bi bi-telephone me-2 text-suave"></i><span th:text="${vendedor.telefono}"></span></li>
+                </ul>
+                <div class="border-top mt-3 pt-3" th:if="${vendedor.sucursal != null}">
+                    <small class="text-suave d-block mb-1">Tu sucursal</small>
+                    <div class="fw-semibold"><i class="bi bi-shop me-1"></i><span th:text="${vendedor.sucursal.codigo}"></span></div>
+                    <small class="d-block" th:text="${vendedor.sucursal.direccion}"></small>
+                    <small class="d-block text-suave" th:text="${vendedor.sucursal.telefono} + ' · ' + ${vendedor.sucursal.email}"></small>
+                </div>
+            </div>
+
+            <div class="cv-card overflow-hidden mt-4">
+                <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom">
+                    <h6 class="fw-bold m-0">Próximos vuelos</h6>
+                    <a th:href="@{/vuelos}" class="small">Ver todos</a>
+                </div>
+                <div th:if="${proximosVuelos.isEmpty()}" class="cv-vacio"><i class="bi bi-airplane"></i>No hay vuelos próximos</div>
+                <div class="list-group list-group-flush">
+                    <div th:each="v : ${proximosVuelos}" class="list-group-item px-4 py-3">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold" th:text="${v.ruta}">BA → BRC</span>
+                            <span class="badge badge-suave" th:text="${v.numero}">CV101</span>
+                        </div>
+                        <small class="text-suave"><i class="bi bi-calendar-event me-1"></i><span th:text="${#temporals.format(v.fechaHora, 'dd/MM/yyyy HH:mm')}"></span>
+                            · <span th:text="${@reservaService.plazasLibres(v, 'TURISTA')}"></span> lugares en turista</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservas que vendió -->
+        <div class="col-lg-8">
+            <div class="cv-card overflow-hidden">
+                <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom">
+                    <h6 class="fw-bold m-0">Mis ventas</h6>
+                    <a th:href="@{/gestion/reservas}" class="small">Gestionar reservas</a>
+                </div>
+                <div th:if="${misReservas.isEmpty()}" class="cv-vacio"><i class="bi bi-inbox"></i>Todavía no vendiste ninguna reserva</div>
+                <div class="list-group list-group-flush">
+                    <a href="#" th:each="r : ${misReservas}" class="list-group-item list-group-item-action px-4 py-3 d-flex align-items-center gap-3" data-bs-toggle="offcanvas" th:attr="data-bs-target='#reserva-' + ${r.id}">
+                        <span class="cv-icono" th:classappend="${r.tipo == 'Vuelo'} ? 'azul' : 'naranja'"><i class="bi" th:classappend="${r.icono}"></i></span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold" th:text="${r.cliente.nombreCompleto}">Cliente</div>
+                            <small class="text-suave" th:text="${r.descripcion}">desc</small>
+                        </div>
+                        <span class="fw-semibold" th:text="'$ ' + ${#numbers.formatDecimal(r.importe, 1, 'POINT', 0, 'COMMA')}">$</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <th:block th:each="r : ${misReservas}"><div th:replace="~{fragments/reserva-detalle :: detalle(${r})}"></div></th:block>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

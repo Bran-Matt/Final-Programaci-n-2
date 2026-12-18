@@ -47,6 +47,13 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> findTop5ByOrderByFechaReservaDesc();
 
     /**
+     * QUÉ HACE: trae las reservas que vendió un vendedor, de la más nueva a la más vieja.
+     * CÓMO FUNCIONA: no tiene código: Spring Data arma la consulta SQL solo, leyendo el nombre del método.
+     * LLAMA A: ninguna función propia. (Lo usa delVendedor() en ReservaService.java)
+     */
+    List<Reserva> findByVendedorOrderByFechaReservaDesc(Vendedor vendedor);
+
+    /**
      * QUÉ HACE: suma el importe de todas las reservas (la facturación total).
      * CÓMO FUNCIONA: ejecuta la consulta de @Query; coalesce devuelve 0 si no hay reservas.
      * LLAMA A: ninguna función propia. (Lo usa facturacionTotal() en ReservaService.java)

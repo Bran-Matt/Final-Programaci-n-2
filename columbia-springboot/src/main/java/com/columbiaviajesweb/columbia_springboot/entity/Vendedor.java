@@ -32,7 +32,7 @@ public class Vendedor extends Usuario {
 
     /**
      * QUÉ HACE: indica a qué página va el vendedor cuando inicia sesión.
-     * CÓMO FUNCIONA: devuelve la ruta "/panel".
+     * CÓMO FUNCIONA: devuelve la ruta "/panel" (ahí PanelController.java le muestra su panel personal).
      * LLAMA A: ninguna función.
      */
     @Override public String getPaginaInicio() { return "/panel"; }
