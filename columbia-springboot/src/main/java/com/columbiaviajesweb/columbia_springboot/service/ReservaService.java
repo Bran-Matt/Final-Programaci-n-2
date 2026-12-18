@@ -69,6 +69,17 @@ public class ReservaService extends ServicioBase<Reserva> {
     public List<Reserva> ultimas() { return repo.findTop5ByOrderByFechaReservaDesc(); }
 
     /**
+     * QUÉ HACE: devuelve las reservas que vendió un vendedor (para su panel).
+     * CÓMO FUNCIONA: se lo pide al repositorio, ordenadas de la más nueva a la más vieja.
+     * LLAMA A:
+     *   - findByVendedorOrderByFechaReservaDesc(...)  (ReservaRepository.java)
+     */
+    @Transactional(readOnly = true)
+    public List<Reserva> delVendedor(Vendedor vendedor) {
+        return repo.findByVendedorOrderByFechaReservaDesc(vendedor);
+    }
+
+    /**
      * QUÉ HACE: devuelve la plata total facturada (suma de todas las reservas).
      * CÓMO FUNCIONA: se lo pide al repositorio, que hace un SUM en la base.
      * LLAMA A:
